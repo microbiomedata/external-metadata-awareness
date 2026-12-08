@@ -28,7 +28,7 @@ Records that match only weaker words (sludge, digester, effluent) go in an adjac
 
 ## 5. Measure recall and precision separately
 
-- Recall against a list someone else built: all 491 BioSamples in site-kb's five wastewater BioProjects were found ([wastewater-biosamples.md](wastewater-biosamples.md), section "Recall check", 2026-09-30). A list built with the same rules can't test recall, because it agrees with them by construction.
+- Recall against a list someone else built. All 491 BioSamples in site-kb's five wastewater BioProjects were candidates, but under the original terms only 389 counted as wastewater. The other 102 said only "activated sludge", and that result is why activated sludge joined the core terms ([wastewater-biosamples.md](wastewater-biosamples.md), section "Recall check", 2026-09-30). So 491 of 491 after the change is not an independent test of the revised rules. Report the baseline result, and keep a list the rules were not tuned on for the next evaluation. A list built with the same rules can't test recall at all, because it agrees with them by construction.
 - Precision by reading samples, spread across BioProjects so one large project can't carry the result. 23 of 25 random wastewater samples outside any wastewater package were wastewater or treatment-plant samples when checked by eye under the original terms ([wastewater-biosamples.md](wastewater-biosamples.md), section "Limits").
 - Say who or what did the reading. The 300 samples in [wastewater-subtype-handchecked-2026-10-13.tsv](wastewater-subtype-handchecked-2026-10-13.tsv) were labeled by two Claude models against [wastewater-subtype-labeling-guide.md](wastewater-subtype-labeling-guide.md), not yet by a person, and are held out to evaluate the subtype classifier from https://github.com/microbiomedata/external-metadata-awareness/pull/583
 
@@ -41,7 +41,7 @@ Observed in one run of JGI's GOLD semantic search on 2026-11-03, with five waste
 
 ## 7. Keep a membership log
 
-Keep one table with one row per record, per system, per method, so the question "who put this record in the group, how, and when" has one answer. Use SSSOM column names where they fit (https://mapping-commons.github.io/sssom/) and terms from the Semantic Mapping Vocabulary, SEMAPV (https://mapping-commons.github.io/semantic-mapping-vocabulary/), for the method:
+Keep one table with one row per record, group or subtype, system, method and run, so the question "who put this record in the group, how, and when" has one answer. A record can then carry several subtypes, and a later run adds rows instead of overwriting earlier decisions. Use SSSOM column names where they fit (https://mapping-commons.github.io/sssom/) and terms from the Semantic Mapping Vocabulary, SEMAPV (https://mapping-commons.github.io/semantic-mapping-vocabulary/), for the method:
 
 | column | meaning |
 |---|---|
@@ -50,9 +50,9 @@ Keep one table with one row per record, per system, per method, so the question 
 | object_id, object_label | the group or subtype |
 | decision | included (in the group), adjacent (weaker evidence only), candidate (found by a search, not yet reviewed) or unchecked (reviewed, still undecided) |
 | classified_by | the system, rule set, person or tool that made the call |
-| mapping_justification | `semapv:LexicalMatching` for word rules, `semapv:EmbeddingBasedMatching` for semantic search, `semapv:ManualMappingCuration` for a person's pick, `semapv:UnspecifiedMatching` for a source's own field whose assignment method isn't known |
+| mapping_justification | `semapv:LexicalMatching` for word rules, `semapv:EmbeddingBasedBlocking` for semantic search that only proposes candidates (the later membership decision gets its own row), `semapv:ManualMappingCuration` for a person's pick, `semapv:UnspecifiedMatching` for a source's own field whose assignment method isn't known |
 | method_detail, matched_fields | the rule, phrase or field that matched |
-| run_date, source_file | when, and the file or collection it came from |
+| run_id, run_date, source_file | which run, when, and the file or collection it came from |
 | comment | caveats |
 
 A wastewater log in this form was built on 2026-12-08 for NCBI, MGnify, GOLD and site-kb. Its NCBI rows give the same counts as [wastewater-biosamples.md](wastewater-biosamples.md) (503,365 wastewater and 75,708 adjacent). It is kept outside this repository because its GOLD rows include non-public samples.
